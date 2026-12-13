@@ -220,3 +220,22 @@ export const clearLedgerRecentInputs = (ledgerId: string): void => {
   }
 }
 
+// 靜默向瀏覽器申請持久化儲存權限，避免系統空間不足或長期未開啟時自動回收本地記帳資料與 PWA 快取
+export const requestPersistentStorage = async (): Promise<void> => {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.storage?.persist) {
+      return
+    }
+    // Firefox 呼叫 persist() 可能彈出系統權限詢問框；僅於 Chrome / Safari / Edge 等靜默核准環境自動執行
+    if (/firefox/i.test(navigator.userAgent)) {
+      return
+    }
+    const alreadyPersisted = await navigator.storage.persisted?.()
+    if (!alreadyPersisted) {
+      await navigator.storage.persist()
+    }
+  } catch {
+    // 忽略不支援或受限環境之錯誤
+  }
+}
+

@@ -31,15 +31,46 @@ export const Navbar: React.FC<NavbarProps> = ({
   hasActiveReminders = false,
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  const [isOnline, setIsOnline] = useState(true)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true)
-    const handleOffline = () => setIsOnline(false)
+    let offlineTimer: ReturnType<typeof setTimeout> | null = null
+
+    const clearOfflineTimer = () => {
+      if (offlineTimer !== null) {
+        clearTimeout(offlineTimer)
+        offlineTimer = null
+      }
+    }
+
+    const scheduleOfflineCheck = () => {
+      clearOfflineTimer()
+      // 延遲 2.5 秒確認是否持續斷線，避免手機喚醒或基地台/Wi-Fi 切換瞬斷造成閃爍
+      offlineTimer = setTimeout(() => {
+        if (!navigator.onLine) {
+          setIsOnline(false)
+        }
+      }, 2500)
+    }
+
+    const handleOnline = () => {
+      clearOfflineTimer()
+      setIsOnline(true)
+    }
+
+    const handleOffline = () => {
+      scheduleOfflineCheck()
+    }
+
+    if (!navigator.onLine) {
+      scheduleOfflineCheck()
+    }
+
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
     return () => {
+      clearOfflineTimer()
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
     }

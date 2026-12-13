@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import type { Ledger, Transaction, ViewTab, StorageData } from './types'
-import { loadStorageData, saveStorageData } from './utils/storage'
+import { loadStorageData, saveStorageData, requestPersistentStorage } from './utils/storage'
 import { getTodayDateString } from './utils/format'
 import { Navbar } from './components/Navbar'
 import { BottomNav } from './components/BottomNav'
@@ -35,6 +35,7 @@ export function App() {
     remoteVersion,
     remoteBuildTime,
     lastCheckMessage,
+    isCheckError,
     isUpdating,
     checkUpdate,
     forceUpdate,
@@ -59,6 +60,11 @@ export function App() {
     saveOrUpdateReminder,
     triggerTestNotification,
   } = useReminders()
+
+  // 首次啟動時靜默向瀏覽器申請儲存空間持久化保護
+  useEffect(() => {
+    void requestPersistentStorage()
+  }, [])
 
   // 當資料更動時，持久化到 localStorage
   useEffect(() => {
@@ -293,6 +299,7 @@ export function App() {
             remoteVersion={remoteVersion}
             remoteBuildTime={remoteBuildTime}
             lastCheckMessage={lastCheckMessage}
+            isCheckError={isCheckError}
             isUpdatingVersion={isUpdating}
             onCheckUpdate={checkUpdate}
             onForceUpdate={forceUpdate}
@@ -350,6 +357,7 @@ export function App() {
         remoteVersion={remoteVersion}
         remoteBuildTime={remoteBuildTime}
         lastCheckMessage={lastCheckMessage}
+        isCheckError={isCheckError}
         isUpdating={isUpdating}
         onCheckUpdate={checkUpdate}
         onForceUpdate={forceUpdate}

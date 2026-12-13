@@ -30,6 +30,7 @@ import {
   Zap,
   Clock,
   CheckCircle2,
+  AlertTriangle,
   SlidersHorizontal,
   Bell,
   BellRing,
@@ -58,6 +59,7 @@ interface LedgersViewProps {
   remoteVersion?: string
   remoteBuildTime?: string
   lastCheckMessage?: string | null
+  isCheckError?: boolean
   isUpdatingVersion?: boolean
   onCheckUpdate?: () => void
   onForceUpdate?: () => void
@@ -82,6 +84,7 @@ export const LedgersView: React.FC<LedgersViewProps> = ({
   remoteVersion,
   remoteBuildTime,
   lastCheckMessage,
+  isCheckError = false,
   isUpdatingVersion = false,
   onCheckUpdate,
   onForceUpdate,
@@ -698,8 +701,16 @@ export const LedgersView: React.FC<LedgersViewProps> = ({
             )}
 
             {lastCheckMessage && !hasVersionUpdate && (
-              <div className="pt-2 border-t border-slate-700/60 flex items-center gap-1.5 text-emerald-400">
-                <CheckCircle2 size={14} className="shrink-0" />
+              <div
+                className={`pt-2 border-t border-slate-700/60 flex items-center gap-1.5 ${
+                  isCheckError ? 'text-amber-300' : 'text-emerald-400'
+                }`}
+              >
+                {isCheckError ? (
+                  <AlertTriangle size={14} className="shrink-0" />
+                ) : (
+                  <CheckCircle2 size={14} className="shrink-0" />
+                )}
                 <span>{lastCheckMessage}</span>
               </div>
             )}

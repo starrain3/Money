@@ -3,6 +3,7 @@ import {
   X,
   RefreshCw,
   CheckCircle2,
+  AlertTriangle,
   Info,
   Clock,
   ShieldCheck,
@@ -19,6 +20,7 @@ interface VersionModalProps {
   remoteVersion: string
   remoteBuildTime: string
   lastCheckMessage: string | null
+  isCheckError?: boolean
   isUpdating: boolean
   onCheckUpdate: () => void
   onForceUpdate: () => void
@@ -34,6 +36,7 @@ export const VersionModal: React.FC<VersionModalProps> = ({
   remoteVersion,
   remoteBuildTime,
   lastCheckMessage,
+  isCheckError = false,
   isUpdating,
   onCheckUpdate,
   onForceUpdate,
@@ -97,8 +100,18 @@ export const VersionModal: React.FC<VersionModalProps> = ({
 
         {/* 提示訊息 */}
         {lastCheckMessage && !hasUpdate && (
-          <div className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 flex items-center gap-2">
-            <CheckCircle2 size={16} className="shrink-0" />
+          <div
+            className={`text-xs rounded-xl p-3 flex items-center gap-2 border ${
+              isCheckError
+                ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+            }`}
+          >
+            {isCheckError ? (
+              <AlertTriangle size={16} className="shrink-0" />
+            ) : (
+              <CheckCircle2 size={16} className="shrink-0" />
+            )}
             <span>{lastCheckMessage}</span>
           </div>
         )}
